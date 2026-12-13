@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>POWER MIMI</title>
+<meta name="claude:search" content="POWER MIMI est un carnet d’entraînement de powerlifting pour le programme IRIDESCENCE. On choisit la semaine et le jour, l’appli calcule les charges à partir du max et d’une table RPE (avec un e1RM propre aux variantes, recalé d’après tes séries et leur RPE), propose un échauffement optimisé avec les disques à charger, et on valide chaque série (réussie ou échec). Outils : table RPE, disques, tentatives de compétition, e1RM, DOTS. Interface sombre pour téléphone. Autres noms : appli de force, suivi de musculation.">
+<style>
+:root{--bg:#0b0d12;--c:#141821;--c2:#1c2231;--ln:#272f42;--tx:#e9edf5;--mu:#8e98ad;--a:#7c5cff;--b:#38e1c6;--ok:#3ddc97;--wn:#ffb020;--er:#ff5d6c;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.35 system-ui,-apple-system,Roboto,sans-serif;padding:env(safe-area-inset-top,0px) 0 calc(136px + env(safe-area-inset-bottom,0px))}
+main{max-width:700px;margin:auto;padding:10px 12px}
+.brand{font-weight:800;letter-spacing:.1em;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mu{color:var(--mu);font-size:12px}.er{color:var(--er)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wk{display:flex;align-items:center;gap:8px;text-align:center}
+.card{background:var(--c);border:1px solid var(--ln);border-radius:14px;padding:12px;margin:10px 0}
+.card.wn{border-color:var(--wn);color:var(--wn);font-size:13px}.card.gd{border-color:var(--ok);color:var(--ok)}
+.ch{display:flex;justify-content:space-between;align-items:baseline}
+.tag{font-weight:800;font-size:12px;letter-spacing:.07em;color:var(--b)}
+h3{margin:4px 0 8px;font-size:17px}
+button,input,select,textarea{font:inherit;color:var(--tx);background:var(--c2);border:1px solid var(--ln);border-radius:10px;min-height:44px;padding:0 10px;width:100%}
+button{width:auto;cursor:pointer}
+button.p{background:linear-gradient(135deg,var(--a),#5b8cff);border:0;font-weight:700}
+button.d{color:var(--er)}
+.big{width:100%;min-height:54px;font-size:16px;letter-spacing:.04em;margin:6px 0 10px}
+:focus-visible{outline:2px solid var(--b);outline-offset:1px}
+textarea{padding:8px;min-height:72px}
+label{display:block;font-size:12px;color:var(--mu);margin:8px 0 2px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:44px;background:var(--c2);border:1px solid var(--ln);border-radius:10px;color:var(--tx);font-size:15px;margin:6px 0 0;cursor:pointer}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.dy{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:4px 0;min-height:50px;font-weight:700;font-size:13px}
+.dy small{font-weight:400;font-size:10px;color:var(--mu)}
+.dy.on{background:linear-gradient(135deg,var(--a),#5b8cff);border:0}.dy.on small{color:#fff}
+div.dy{border:1px dashed var(--ln);border-radius:10px;color:var(--mu)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px;font-size:12px;color:var(--mu)}
+.chip{min-height:36px;font-size:13px}.chip.on{border-color:var(--b);color:var(--b)}
+.rh{margin-top:10px;padding-top:6px;border-top:1px solid var(--ln)}
+.e1{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:4px 0;font-size:13px}
+.set{display:grid;grid-template-columns:.8fr 1.1fr .8fr 98px;gap:6px;padding:8px 0 8px 8px;border-left:3px solid transparent}
+.set.act{border-left-color:var(--b)}.set.done{border-left-color:var(--ok);background:#3ddc9710}.set.fl{border-left-color:var(--er);background:#ff5d6c12}
+.si{grid-column:1/-1}.si>div:first-child{display:flex;justify-content:space-between;gap:8px}
+.hd{display:contents}.hd span{font-size:10px;color:var(--mu);text-align:center;letter-spacing:.04em}
+.pl{color:var(--b);font-weight:700;white-space:nowrap}
+.set input{text-align:center;font-weight:700}.set input:disabled{opacity:.65}
+.rs{display:flex;gap:6px}.rb{width:46px;min-height:44px;padding:0;font-size:18px}
+.rb.yes{background:var(--ok);color:#06251a;border:0}.rb.no{background:transparent;color:var(--er);border-color:var(--er)}
+.set.done .rb,.set.fl .rb{width:98px;color:var(--mu)}
+.sm{min-height:32px;font-size:12px;margin-top:4px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.kv div{display:flex;flex-direction:column}.kv b{font-size:17px}
+.cht{width:100%;height:auto;margin-top:4px}
+.sc{overflow-x:auto}.rt{border-collapse:collapse;font-size:12px;min-width:100%}.rt th,.rt td{padding:5px 4px;text-align:center;border-bottom:1px solid var(--ln);white-space:nowrap}
+.rt td small{display:block;color:var(--mu);font-size:9px}.rt th{color:var(--mu);font-weight:600;position:sticky;left:0;background:var(--c)}
+details{margin-top:8px;border-top:1px solid var(--ln);padding-top:4px}summary{min-height:36px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.hl{display:grid;grid-template-columns:34px 1fr auto auto;gap:6px;align-items:center;padding:3px 0;font-size:13px}
+.pcs{display:flex;flex-wrap:wrap;align-items:center;gap:3px;min-width:0}
+.pc{font-style:normal;display:inline-block;min-width:26px;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:800;text-align:center}
+.wl{display:grid;grid-template-columns:24px auto 1fr auto;gap:8px;align-items:center;min-height:46px;padding:2px 4px;border-bottom:1px solid var(--ln)}
+.wl[data-a]{cursor:pointer}.ck{width:20px;height:20px;border:2px solid var(--mu);border-radius:6px}
+.wl.dn .ck{background:var(--ok);border-color:var(--ok)}.wl.dn b{opacity:.5;text-decoration:line-through}.wl.st{grid-template-columns:auto 1fr auto}.wl.st .ck{display:none}
+.vr{display:grid;grid-template-columns:1fr 78px auto;gap:6px;align-items:center;margin-top:6px;font-size:13px}.vr input{text-align:center}
+#rest{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;align-items:center;gap:12px;padding:6px;background:#0f1320;border-top:1px solid var(--ln)}
+#rt{font-size:22px;min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--c);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{width:100%;min-height:58px;border:0;border-radius:0;background:none;color:var(--mu);font-weight:700;font-size:13px;padding:0 2px}nav button.on{color:var(--b)}
+#toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#000d;border:1px solid var(--ln);padding:10px 14px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90%;text-align:center}#toast.on{opacity:1}
+#mo{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}#mo[hidden]{display:none}
+.md{background:var(--c);border:1px solid var(--ln);border-radius:14px;padding:14px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
+details.card{border:1px solid var(--ln);padding:6px 12px;margin:10px 0;background:var(--c);border-radius:14px}details.card>summary{min-height:44px;font-size:15px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main id="v"></main>
+<div id="rest"><button data-a="r" data-d="-15">−15</button><b id="rt">3:00</b><button data-a="r" data-d="15">+15</button><button class="p" id="rb" data-a="rs">▶</button></div>
+<nav><button data-a="tab" data-t="s">Séance</button><button data-a="tab" data-t="o">Outils</button><button data-a="tab" data-t="t">Suivi</button><button data-a="tab" data-t="r">Réglages</button></nav>
+<div id="toast"></div><div id="mo" hidden></div>
+<script id=logic>
+const B10D=[100,95.5,92.2,89.2,86.3,83.7,81.1,78.6,76.2,73.9,70.7,68,65.3,62.6,59.9,57.4];
+let B10=B10D.slice(),STEP=2.5;
+const setB10=a=>{B10=a.slice()},setStep=x=>{STEP=x},
+RND=x=>Math.floor(x/STEP+1e-9)*STEP,
+fm=n=>n==null||isNaN(n)?'—':String(Math.round(n*100)/100).replace('.',','),
+pctRPE=(r,p)=>{if(!(r>=1&&p>=6&&p<=10&&r+10-p<=B10.length))return null;const n=r+10-p,i=Math.floor(n),a=B10[i-1],b=B10[i]??a;return a+(b-a)*(n-i)},
+E1=(l,r,f,p)=>{if(!(l>0&&r>0))return 0;const c=f==='rpe'||p!=null?pctRPE(r,p==null?10:p):null;if(c)return l*100/c;return r===1?l:f==='brz'&&r<37?l*36/(37-r):l*(1+r/30)},
+E1p=(l,r,p)=>{const c=pctRPE(r,p);return c?l*100/c:0},
+LIFTS={sq:['SQUAT','Squat Lila'],bp:['BENCH','Bench Menthe'],dl:['DEADLIFT','Deadlift Violet']},
+DAYS=[{j:1,n:'Lundi',s:[['sq',2],['bp',2],['dl',2]]},{j:2,n:'Mardi',s:[['bp',3]],rn:1},{j:3,n:'Jeudi',s:[['sq',3],['bp',4],['dl',3]]},{j:4,n:'Samedi',s:[['sq',1],['bp',1],['dl',1]]}],
+T='% du max estimé de l’AMRAP J2 (séance 2)',PV='Même charge que le bloc précédent, +1 rep',AM='AMRAP, même charge',
+P={
+sq:{
+1:{nm:['SQUAT COMP'],rows:(b,x)=>[{n:1,r:[3,2,1][b],k:'rpe',v:6,g:1,t:'+1 RPE/sem'},{n:4-x,r:[5,4,2][b],k:'pct',v:-12,t:'−1 série/sem'}]},
+2:{nm:['SQUAT TEMPO 303','TEMPO 400'],rows:b=>{const r=[3,4,5][b];return[{n:1,r,k:'rpe',v:6},{n:1,r,k:'rpe',v:7},{n:1,r,k:'rpe',v:8},{n:1,r:'A',k:'same',t:AM}]}},
+3:{nm:['SQUAT COMP'],rows:b=>[{n:4,r:[4,5,6][b],k:'ramp',v:[75,80,85,90],t:T}]}},
+bp:{
+1:{nm:['BENCH COMP'],rows:b=>[{n:1,r:[3,2,1][b],k:'rpe',v:7,g:1,t:'+1 RPE/sem'},{n:4,r:[5,4,3][b],k:'pct',v:-10}]},
+2:{nm:['BENCH 3CT PAUSE','TEMPO 320'],rows:b=>{const r=[4,3,2][b];return[{n:1,r:1,k:'rpe',v:8,fx:1,t:'Même charge chaque semaine, le RPE doit baisser'},{n:1,r,k:'rpe',v:7},{n:1,r,k:'rpe',v:8},{n:2,r,k:'pct',v:-10},{n:1,r:'A',k:'same',t:AM}]}},
+3:{nm:['BENCH LARSEN','CLOSE GRIP'],rows:b=>{const r=[8,7,6][b];return[{n:1,r:3,k:'rpe',v:6,g:1,t:'+1 RPE/sem'},{n:1,r,k:'rpe',v:7},{n:1,r,k:'rpe',v:8},{n:2,r,k:'pct',v:-5}]}},
+4:{nm:['BENCH COMP'],rows:b=>[b?{n:4,r:b+4,k:'prev',t:PV}:{n:4,r:4,k:'ramp',v:[75,80,85,90],t:T}]}},
+dl:{
+1:{nm:['DEADLIFT COMP'],rows:(b,x)=>[{n:1,r:[3,2,1][b],k:'rpe',v:6,g:1,t:'+1 RPE/sem'},{n:4-(x>>1),r:[5,4,3][b],k:'pct',v:-13,t:'−1 série/2 sem'}]},
+2:{nm:['DEADLIFT PAUSE 3CT','TEMPO GENOUX 3CT'],rows:()=>[{n:1,r:'A',k:'ref',v:80,t:'AMRAP · environ 80 % du 1RM comp'},{n:2,r:'H',k:'same',t:'Moitié des reps de l’AMRAP, même charge'}]},
+3:{nm:['DEADLIFT COMP'],rows:b=>[b?{n:4,r:b+4,k:'prev',t:PV}:{n:4,r:4,k:'ramp',v:[72,77,82,87],t:'% du 1RM comp (réglable)'}]}}},
+VCD={'sq|2|0':.75,'sq|2|1':.82,'bp|2|0':.9,'bp|2|1':.85,'bp|3|0':.88,'bp|3|1':.9,'dl|2|0':.85,'dl|2|1':.85},
+cur=s=>s.mx[s.mx.length-1],
+vcoef=(st,l,s,vi)=>{if(P[l][s].nm.length<2)return 1;const k=l+'|'+s+'|'+vi;return(st.vc&&st.vc[k])||VCD[k]||1},
+vsel=(st,l,s,w)=>P[l][s].nm.length>1?st.vars[[w,l,s].join('|')]||0:0,
+dayOf=(l,s)=>l==='rn'?2:DAYS.find(d=>d.s.some(q=>q[0]===l&&q[1]==s)).j,
+attempts=(M,ps)=>ps.map(p=>RND(M*p/100)),
+dots=(sx,bw,tot)=>{const c=sx==='F'?[-57.96288,13.6175032,-0.1126655495,0.0005158568,-0.0000010706]:[-307.75076,24.0900756,-0.1918759221,0.0007391293,-0.000001093],x=Math.min(210,Math.max(40,bw));return tot*500/(c[0]+c[1]*x+c[2]*x*x+c[3]*x**3+c[4]*x**4)};
+function autoE(st,l,s,vi,w){
+ const c=cur(st)[l],isV=P[l][s].nm.length>1,prior=isV?c*vcoef(st,l,s,vi):c,w0=isV?.5:2;
+ if(st.cfg.auto===0||(!isV&&st.cfg.auto!==2))return{v:prior,n:0,prior};
+ const nm=isV?P[l][s].nm[vi]:null;let num=w0*prior,den=w0,n=0;
+ for(const g of Object.values(st.logs)){
+  if(g.lift!==l||g.ko||g.w>=w||!(g.r>=1)||g.p==null)continue;
+  if(isV?(g.s!==s||g.nm!==nm):P[l][g.s].nm.length!==1)continue;
+  const pc=pctRPE(g.r,g.p);if(!pc)continue;
+  const wt=(g.r<=5?1:g.r<=8?.7:g.r<=12?.4:.25)*Math.pow(.7,w-g.w-1);num+=wt*g.l*100/pc;den+=wt;n++}
+ const v=num/den,lo=isV?.6:.9,hi=isV?1.4:1.1;
+ return{v:Math.min(prior*hi,Math.max(prior*lo,v)),n,prior}}
+function compE(st,l,w){return autoE(st,l,1,0,w).v}
+function platesArr(L,bar,pl){const a=[];let rem=(L-bar)/2;if(!(rem>0))return{a,rem:0};for(const p of pl){const n=Math.floor(rem/p+1e-9);for(let i=0;i<n;i++)a.push(p);rem-=n*p}return{a,rem:rem>1e-6?rem:0}}
+function plates(L,bar,pl){const{a,rem}=platesArr(L,bar,pl),g=[];a.forEach(p=>{if(g.length&&g[g.length-1][0]===p)g[g.length-1][1]++;else g.push([p,1])});return g.map(([p,n])=>n>1?p+'×'+n:''+p).join(' + ').replace(/\./g,',')+(rem?' (reste '+fm(rem)+')':'')}
+function warm(W,M,bar,lift){
+ const I=W/M,q=STEP,g=W>=140?10:W>=60?5:q,fl=x=>Math.max(bar,Math.floor(x/g+1e-9)*g),o=[],
+ T=I<.65?[[50,5],[75,3]]:I<.8?[[40,5],[60,3],[80,2]]:I<.9?[[40,5],[55,3],[70,2],[85,1]]:[[40,5],[55,3],[70,2],[82,1],[91,1]];
+ const add=(x,r)=>{const p=o.length?o[o.length-1][0]:0;if(x>p+q-1e-6&&x<W-q+1e-6)o.push([x,r,x/W<.6?60:x/W<.8?90:120])};
+ if(lift!=='dl')add(bar,lift==='bp'?15:10);
+ T.forEach(([p,r],i)=>add(lift==='dl'?Math.max(40,fl(W*p/100)):fl(W*p/100),lift==='bp'&&!i?8:r));
+ return o}
+function recs(logs,l){return[1,2,3,4,5,6].map(n=>{let m=0;for(const g of Object.values(logs))if(g.lift===l&&P[l][g.s].nm.length===1&&!g.ko&&g.r>=n&&g.l>m)m=g.l;return m||null})}
+function base(l,w,st){
+ if(l==='dl'?st.cfg.dlb!=='a':st.cfg.sbb==='r')return{v:compE(st,l,w),src:'max comp',cmp:1};
+ const r2=resolve(l,2,w,st),row=r2.rows.find(z=>z.R.r==='A'),g=row&&row.sets[0].lg;
+ if(g&&!g.ko&&g.e>0)return{v:g.e,src:'e1RM de l’AMRAP J2'};
+ return{v:r2.ref,src:'e1RM attendu de la variante, avant l’AMRAP J2',exp:1}}
+function capOf(st,l,w){return resolve(l,1,w,st).rows[0].sets[0].load}
+function e1calc(l,s,w,st){let v=0,n=0;resolve(l,s,w,st).rows.forEach(z=>z.sets.forEach(S=>{const g=S.lg;if(g&&!g.ko&&g.r<=6&&g.p>=6&&g.p<=10){const e=E1p(g.l,g.r,g.p);if(e){n++;v=Math.max(v,e)}}}));return{v,n}}
+function resolve(l,s,w,st){
+ const b=(w-1)>>2,x=(w-1)&3,d=P[l][s],vi=vsel(st,l,s,w),AU=autoE(st,l,s,vi,w),ref=AU.v,refC=compE(st,l,w);let prev=null,prevX=null,amr=null;
+ const rows=d.rows(b,x).map((R,ri)=>{
+  const sets=[];
+  for(let i=0;i<R.n;i++){
+   const key=[w,l,s,ri,i].join('|'),lg=st.logs[key];let load=null,ex=null,basis='',reps=R.r,rpe=null,appr=0,bv=null,capd=0;
+   if(R.k==='rpe'){rpe=R.v+(R.g?x:0);const pc=pctRPE(R.r,rpe);
+    if(R.fx&&x){const f=st.logs[[w-x,l,s,ri,i].join('|')];if(f){load=f.l;ex=f.l;basis='Même charge que la semaine 1 du bloc'}else if(pc!=null){ex=ref*pc/100;load=RND(ex);basis='Même charge que la semaine 1 du bloc (table RPE)'}}
+    else if(pc!=null){ex=ref*pc/100;load=RND(ex);basis='RPE '+rpe+' · '+fm(pc)+' % de '+fm(Math.round(ref*10)/10)+' kg'}
+    else basis='Charge libre au RPE '+rpe}
+   else if(R.k==='pct'){if(prevX!=null){ex=prevX*(1+R.v/100);load=RND(ex);basis=R.v+' % de la série précédente ('+fm(prev)+' kg)'}}
+   else if(R.k==='same'){if(prev!=null){load=prev;ex=prev;basis='Même charge que la série précédente'}}
+   else if(R.k==='ref'){ex=refC*R.v/100;load=RND(ex);basis='≈ '+R.v+' % de '+fm(refC)+' kg (max comp)'}
+   else if(R.k==='ramp'){const B=base(l,w,st);ex=B.v*R.v[i]/100;load=RND(ex);appr=B.exp?1:0;bv=B.v;if(!B.cmp&&st.cfg.cap!==0){const cp=capOf(st,l,w);if(cp&&load>cp){load=cp;capd=1}}basis=R.v[i]+' % de '+fm(Math.round(B.v*10)/10)+' kg ('+B.src+')'}
+   else if(R.k==='prev'){const q=st.logs[[w-4,l,s,ri,i].join('|')];load=q?q.l:resolve(l,s,w-4,st).rows[ri].sets[i].load;ex=load;basis='Bloc précédent, même série'}
+   if(R.r==='H')reps=amr==null?null:Math.max(1,amr>>1);
+   sets.push({key,i,reps,rpe,load,ex,basis,lg,R,appr,bv,capd})}
+  const z=sets[sets.length-1];prev=z.lg?z.lg.l:z.load;prevX=z.lg?z.lg.l:z.ex;
+  if(R.r==='A')amr=sets[0].lg&&!sets[0].lg.ko?sets[0].lg.r:null;
+  return{R,ri,sets}});
+ return{d,rows,b,x,vi,ref,refC,auto:AU}}
+</script>
+<script>
+const K='powermimi.v2',K1='powermimi.v1',VER='v6',ldo=k=>{try{const o=JSON.parse(localStorage.getItem(k));return o&&o.v===1?o:null}catch(e){return null}},$=s=>document.querySelector(s),
+esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
+nv=x=>x==null||x===''?'':String(x).replace('.',','),
+dt=ts=>{const d=new Date(ts);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)},
+td=()=>dt(Date.now()),GR=['Dos','Pectoraux','Triceps','Épaules','Chaîne postérieure'],
+RN0=[['RDL (soulevé de terre roumain)','Chaîne postérieure',3,8],['Rowing barre','Dos',4,8],['Tractions','Dos',3,8],['Développé incliné haltères','Pectoraux',3,10],['Dips','Triceps',3,8],['Barre au front','Triceps',3,10],['Développé militaire','Épaules',3,8],['Élévations latérales','Épaules',3,15],['Face pull','Épaules',3,15]],
+PCOL={25:'#e5484d',20:'#3b82f6',15:'#facc15',10:'#22c55e',5:'#e5e7eb',2.5:'#6b7280',1.25:'#9ca3af'},PDK=[15,5,1.25],
+mk=o=>{const s=Object.assign({v:1,mx:[{d:td(),sq:190,bp:125,dl:200}],start:'',pos:{w:1,j:1},logs:{},rein:[],reinInit:0,reinV:0,bw:[],notes:{},vars:{},vc:{},wu:{},done:{},lastExp:0,cfgV:0,cfg:{}},o);
+ s.cfg=Object.assign({f:'epley',dlb:'a',rest:180,bar:20,pl:'25,20,15,10,5,2.5,1.25',disc:1,b10:'',sex:'',att:'90,96,100',awake:1,sbb:'a',auto:1},s.cfg);
+ if(!s.cfgV||s.cfgV<5){if(!s.cfgV&&s.cfg.dlb==='r')s.cfg.dlb='a';if(s.cfg.auto!==0)s.cfg.auto=1;s.cfgV=5}
+ if(s.cfg.pl==='25,20,15,10,5,2.5,1.25,0.625')s.cfg.pl='25,20,15,10,5,2.5,1.25';
+ if(!s.reinInit){if(!s.rein.length)s.rein=RN0.map((a,i)=>({id:i?'d'+i:'rdl',n:a[0],g:a[1],s:a[2],r:a[3],l:0}));s.reinInit=1;s.reinV=1}
+ if(!s.reinV){if(!s.rein.some(x=>x.id==='rdl'||/rdl|roumain/i.test(x.n)))s.rein.unshift({id:'rdl',n:RN0[0][0],g:RN0[0][1],s:RN0[0][2],r:RN0[0][3],l:0});s.reinV=1}
+ return s};
+let pend=null,st=(()=>{const o=ldo(K);if(o)return mk(o);const p=ldo(K1);if(p)pend=p;return mk({})})(),tab='s',tool='rpe',tl='sq',wl='sq',sl='sq',draft={},eds=new Set(),rest={end:0},ip=null,au=null,wlk=null;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){toast('Stockage impossible : exporte une sauvegarde')}},
+PL=()=>String(st.cfg.pl).split(',').map(x=>parseFloat(x)).filter(x=>x>0).sort((a,b)=>b-a);
+function applyStep(){const p=PL();setStep(p.length?2*p[p.length-1]:2.5)}
+function applyB10(){const a=String(st.cfg.b10||'').split(/[\s;]+/).filter(Boolean).map(x=>parseFloat(x.replace(',','.')));setB10(a.length===16&&a.every((x,i)=>x>0&&(!i||x<a[i-1]))?a:B10D)}
+async function awake(){try{if(st.cfg.awake&&navigator.wakeLock&&!wlk){wlk=await navigator.wakeLock.request('screen');wlk.addEventListener('release',()=>{wlk=null})}}catch(e){}}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3000)}
+function modal(h){const o=$('#mo');o.innerHTML=h;o.hidden=false;o.onclick=e=>{if(e.target===o||e.target.closest('[data-m]'))closeMo()}}
+function closeMo(){const o=$('#mo');o.hidden=true;o.innerHTML=''}
+function choose(){modal(`<div class=md><b>Version précédente détectée</b><p class=mu>${Object.keys(pend.logs||{}).length} série(s) enregistrée(s) dans l’ancienne version. Pour des calculs propres, repars de zéro : tes max, ton renfo, ton poids de corps et ton matériel sont gardés, pas les séries de test. L’ancienne version reste récupérable dans Réglages.</p><div class=g2><button class=p data-a=fresh>Repartir propre</button><button data-a=keep>Reprendre mes données</button></div></div>`);$('#mo').onclick=null}
+function ask(m,y){return new Promise(r=>{modal(`<div class=md><p>${m}</p><div class=g2><button data-m=0>Annuler</button><button class=p data-m=1>${y||'Confirmer'}</button></div></div>`);const o=$('#mo');o.onclick=e=>{const b=e.target.closest('[data-m]');if(b||e.target===o){closeMo();r(!!b&&b.dataset.m==='1')}}})}
+function pchips(L,lab){const{a,rem}=platesArr(L,st.cfg.bar,PL());if(!a.length&&!rem)return'';return(lab?'<span class=mu>par côté :</span>':'')+a.map(p=>`<i class=pc style="background:${PCOL[p]||'#a78bfa'};color:${PDK.includes(p)||!PCOL[p]?'#111':'#fff'}">${String(p).replace('.',',')}</i>`).join('')+(rem?`<span class=mu>reste ${fm(rem)}</span>`:'')}
+const wuHtml=(pl,key)=>pl.map(([x,r,rs],i)=>{const k=key?key+'|'+i:'';return`<div class="wl${k&&st.wu[k]?' dn':''}${k?'':' st'}"${k?` data-a=wu data-k="${k}"`:''}><span class=ck></span><b>${fm(x)} kg × ${r}</b><span class=pcs>${pchips(x)}</span><span class=mu>${rs} s</span></div>`}).join('');
+function lastRn(id,i){return Object.values(st.logs).filter(g=>g.lift==='rn'&&g.s===id&&g.i===i&&!g.ko).sort((a,b)=>b.ts-a.ts)[0]}
+function rnSets(w){return st.rein.map(x=>({x,sets:Array.from({length:Math.max(0,+x.s||0)},(_,i)=>{const key=[w,'rn',x.id,0,i].join('|'),lr=lastRn(x.id,i),pv=i?st.logs[[w,'rn',x.id,0,i-1].join('|')]:null;return{key,i,reps:+x.r||null,rpe:null,load:+x.l||0,pre:pv?pv.l:lr?lr.l:null,basis:'Renforcement (hors Iridescence)',lg:st.logs[key],nm:x.n||'(sans nom)'}})}))}
+function find(key){const[w,l,s,ri,i]=key.split('|');if(l==='rn')return rnSets(+w).flatMap(e=>e.sets).find(z=>z.key===key);const r=resolve(l,+s,+w,st),S=r.rows[+ri].sets[+i];S.nm=P[l][s].nm[r.vi];S.ref=r.ref;return S}
+function hint(S){const[w,l,s,ri,i]=S.key.split('|');for(let q=+w-1;q>0;q--){const g=st.logs[[q,l,s,ri,i].join('|')];if(g)return'S'+q+' : '+fm(g.l)+' × '+g.r+(g.p!=null?' @'+fm(g.p):'')}return''}
+function setRow(S){
+ const g=S.lg,ed=eds.has(S.key),lock=g&&!ed,dis=lock?' disabled':'',dr=draft[S.key]||{},
+ L=g?g.l:(dr.l??S.pre??(S.load||'')),Rr=g?g.r:(dr.r??(typeof S.reps==='number'?S.reps:'')),Pp=g?(g.p??''):(dr.p??(S.rpe??(S.reps==='A'?10:''))),
+ lab='Série '+(S.i+1)+(S.R&&S.R.k==='ramp'?' · '+S.R.v[S.i]+' %':'')+(S.reps==='A'?' · AMRAP':S.reps==null?' · ½ AMRAP':''),
+ pl=g?(g.ko?'✗ échec':'✓ réussi'):S.load?((S.R&&S.R.k==='ref')||S.appr?'≈ ':'')+fm(S.load)+' kg':'charge libre',
+ pt=!g&&S.load&&st.cfg.disc?pchips(S.load):'',
+ inf=g?'prévu '+fm(g.pl)+' × '+(g.pr??'—')+(g.ko?' · reps réussies '+g.r:' · e1RM '+fm(g.e)):'';
+ return`<div class="set${g?(g.ko?' fl':' done'):''}" data-k="${S.key}"><div class=si><div><b>${lab}</b><span class=pl>${pl}</span></div>${inf||ed?`<div class=mu>${esc(inf)}${ed?'<br><button class="sm d" data-a=del>Supprimer cette série</button>':''}</div>`:''}${pt?`<div class=pcs style="margin-top:3px">${pt}</div>`:''}</div>${S.i===0?'<div class=hd><span>REPS</span><span>CHARGE (KG)</span><span>RPE</span><span>RÉSULTAT</span></div>':''}<input inputmode=numeric data-f=r value="${esc(nv(Rr))}" aria-label="Répétitions"${dis}><input inputmode=decimal data-f=l value="${esc(nv(L))}" aria-label="Charge en kg"${dis}><input inputmode=decimal data-f=p value="${esc(nv(Pp))}" placeholder="RPE" aria-label="RPE"${dis}><div class=rs>${lock?'<button class=rb data-a=edit aria-label="Corriger la série">✎</button>':'<button class="rb no" data-a=no aria-label="Échec">✗</button><button class="rb yes" data-a=ok aria-label="Réussi">✓</button>'}</div></div>`}
+function card(l,s,w){
+ const r=resolve(l,s,w,st),d=r.d,vk=[w,l,s].join('|'),isV=d.nm.length>1,e=e1calc(l,s,w,st),W=r.rows[0].sets[0].load,wp=W&&W>st.cfg.bar+STEP?warm(W,r.ref,st.cfg.bar,l):[];
+ let h=`<section class=card><div class=ch><span class=tag>${LIFTS[l][0]} · S${s}</span><span class=mu>${LIFTS[l][1]}</span></div><h3>${esc(d.nm.join(' OU '))}</h3>`;
+ if(isV)h+=`<div class=chips>Aujourd’hui : ${d.nm.map((n,i)=>`<button class="chip${i===r.vi?' on':''}" data-a=vr data-k="${vk}" data-i=${i}>${esc(n)}</button>`).join('')}</div>`;
+ h+=`<div class=e1><span>e1RM <b>${fm(Math.round(r.ref*10)/10)} kg</b>${isV?` <span class=mu>· ${Math.round(r.ref/r.refC*100)} % du comp</span>`:''}${r.auto.n&&st.cfg.auto!==0?` <span class=mu>· auto (${r.auto.n})</span>`:''}</span>${e.n&&Math.abs(e.v-r.auto.prior)>=STEP/2?`<button class="sm p" data-a=upd data-l=${l} data-s=${s} data-vi=${r.vi} data-v=${RND(e.v)}>Mettre à jour · ${fm(RND(e.v))} kg</button>`:''}</div>`;
+ if(wp.length)h+=`<details><summary class=mu>Échauffement optimisé · ${wp.length} séries, ${wp.reduce((a,x)=>a+x[1],0)} reps</summary>${wuHtml(wp,vk)}<div class=mu style="margin-top:4px">Repos indiqué après chaque série ; 2 à 3 min avant la 1re série de travail (${fm(W)} kg).</div></details>`;
+ r.rows.forEach(z=>{const R=z.R,s0=z.sets[0],cp=z.sets.some(q=>q.capd);
+  h+=`<div class=rh><b>${R.n} × ${R.r==='A'?'AMRAP':R.r==='H'?'½ reps AMRAP':R.r}</b> <span class=mu>${R.k==='rpe'?'RPE '+(R.v+(R.g?r.x:0)):R.k==='pct'?R.v+' %':R.k==='ramp'?R.v.join('-')+' % de '+fm(Math.round(s0.bv*10)/10)+' kg'+(s0.appr?' ≈':'')+(cp?' · plafonné à ta série S1':''):''}${R.k==='ramp'?'':R.t?' · '+esc(R.t):''}</span></div>`+z.sets.map(S=>setRow(S)).join('')});
+ return h+'</section>'}
+function rnCard(w){
+ let h='<section class=card><div class=ch><span class=tag>RENFORCEMENT</span><span class=mu>Hors programme Iridescence</span></div>';
+ if(!st.rein.length)return h+'<div class=mu style="margin:6px 0">Aucun exercice défini. Ajoute tes exercices avec leurs séries, reps et charges.</div><button class=p data-a=tab data-t=r>Définir le renforcement</button></section>';
+ rnSets(w).forEach(({x,sets})=>{h+=`<div class=rh><b>${esc(x.n||'(sans nom)')}</b> <span class=mu>${esc(x.g)} · ${x.s||0} × ${x.r||0}${x.l?' · '+fm(x.l)+' kg':''}${x.s?'':' · renseigne les séries dans Réglages'}</span></div>`+sets.map(S=>setRow(S)).join('')});
+ return h+'</section>'}
+function dayInfo(w,j){const dy=DAYS.find(d=>d.j===j);let t=0,n=0;dy.s.forEach(([l,s])=>resolve(l,s,w,st).rows.forEach(r=>r.sets.forEach(S=>{t++;if(S.lg)n++})));if(dy.rn)rnSets(w).forEach(e=>e.sets.forEach(S=>{t++;if(S.lg)n++}));return{t,n}}
+function dayProg(w,j){const{t,n}=dayInfo(w,j);return st.done[w+'|'+j]||(t&&n===t)?' ✓':n?' '+n+'/'+t:''}
+function vSeance(){
+ const{w,j}=st.pos,b=(w-1)>>2,k=(w-1)&3,dy=DAYS.find(d=>d.j===j),dn=st.done[w+'|'+j];
+ let h=`<div class=top><div><div class=brand>POWER MIMI <span class=mu>${VER}</span></div><div class=mu>IRIDESCENCE · SBD4EVER</div></div><div class=wk><button data-a=wk data-d=-1 aria-label="Semaine précédente">‹</button><div><b>Semaine ${w}/12</b><div class=mu>Bloc ${b+1} · sem. ${k+1}/4${k?' · projection':''}</div></div><button data-a=wk data-d=1 aria-label="Semaine suivante">›</button></div></div>`;
+ if(Object.keys(st.logs).length>=10&&Date.now()-st.lastExp>12096e5)h+='<div class="card wn">Pense à exporter une sauvegarde (Réglages › Sauvegarde).</div>';
+ h+='<div class=strip>'+[['Lun',1],['Mar',2],['Mer',0],['Jeu',3],['Ven',0],['Sam',4],['Dim',0]].map(([n,x])=>x?`<button class="dy${x===j?' on':''}" data-a=day data-j=${x}>${n}<small>J${x}${dayProg(w,x)}</small></button>`:`<div class=dy>${n}<small>repos</small></div>`).join('')+'</div>';
+ h+=`<div class=mu style="margin:8px 2px 0">${dy.n} · J${j}</div>`;
+ if(dn)h+=`<div class="card gd">✓ Séance terminée le ${dt(dn)} <button class=sm data-a=reopen>Rouvrir</button></div>`;
+ dy.s.forEach(([l,s])=>h+=card(l,s,w));if(dy.rn)h+=rnCard(w);
+ h+=`<div class=card><div class=tag>NOTES · S${w} · J${j}</div><textarea data-n="${w}|${j}" placeholder="Sensations, ajustements, douleurs…">${esc(st.notes[w+'|'+j])}</textarea></div>`;
+ return h+(dn?'':'<button class="p big" data-a=fin>TERMINER LA SÉANCE</button>')}
+function EXO(){const o=[];for(const l of['sq','bp','dl']){o.push([l,LIFTS[l][0]+' (comp)',compE(st,l,st.pos.w)]);for(const s of[2,3])if(P[l][s]&&P[l][s].nm.length>1)P[l][s].nm.forEach((n,i)=>o.push([l+'|'+s+'|'+i,n.startsWith(LIFTS[l][0])?n:LIFTS[l][0]+' · '+n,autoE(st,l,s,i,st.pos.w).v]))}return o}
+function vOutils(){
+ const TL=[['rpe','Table RPE'],['disc','Disques'],['warm','Échauffement'],['comp','Compétition'],['e1','e1RM']];
+ let h=`<div class=top><div class=brand>OUTILS</div></div><div class=chips style="margin-top:8px">${TL.map(([k,n])=>`<button class="chip${k===tool?' on':''}" data-a=tool data-k=${k}>${n}</button>`).join('')}</div><div id=tool>`;
+ if(tool==='rpe'){const ex=EXO(),sl=ex.find(x=>x[0]===tl)||ex[0],rp=[10,9.5,9,8.5,8,7.5,7,6.5,6],rr=[1,2,3,4,5,6,7,8,9,10,11,12];
+  h+=`<div class=card><label>Exercice (e1RM utilisé cette semaine)</label><select id=tx>${ex.map(x=>`<option value="${x[0]}"${x[0]===sl[0]?' selected':''}>${esc(x[1])} · ${fm(Math.round(x[2]*10)/10)} kg</option>`).join('')}</select><div class=mu style="margin:6px 0">Lignes : RPE · colonnes : répétitions. Kilos arrondis à la baisse au pas de ${fm(STEP)} kg. Une variante a son propre e1RM : ses charges ne sont pas celles du comp.</div><div class=sc><table class=rt><tr><th>RPE</th>${rr.map(r=>`<th>${r}</th>`).join('')}</tr>${rp.map(p=>`<tr><th>${p}</th>${rr.map(r=>{const c=pctRPE(r,p);return`<td><b>${fm(RND(sl[2]*c/100))}</b><small>${fm(Math.round(c*10)/10)} %</small></td>`}).join('')}</tr>`).join('')}</table></div></div>`}
+ else if(tool==='disc')h+=`<div class=card><label>Charge totale (kg)</label><input id=dw inputmode=decimal placeholder="ex. 142,5"><div id=tres></div></div>`;
+ else if(tool==='warm')h+=`<div class=card><div class=chips>${['sq','bp','dl'].map(k=>`<button class="chip${k===wl?' on':''}" data-a=wlf data-l=${k}>${LIFTS[k][0]}</button>`).join('')}</div><label>Charge de la 1re série de travail (kg)</label><input id=ww inputmode=decimal placeholder="ex. 150"><div id=tres></div></div>`;
+ else if(tool==='comp')h+=`<div class=card><label>Pourcentages des 3 tentatives</label><input id=cp value="${esc(st.cfg.att)}">${['sq','bp','dl'].map(l=>`<label>${LIFTS[l][0]} : max visé (kg)</label><input id=c_${l} inputmode=decimal value="${nv(cur(st)[l])}">`).join('')}<div id=tres></div></div>`;
+ else h+=`<div class=card><label>Exercice à calibrer</label><select id=ex>${EXO().map(x=>`<option value="${x[0]}"${x[0]===tl?' selected':''}>${esc(x[1])}</option>`).join('')}</select><div class=g3><label>Reps<input id=er inputmode=numeric></label><label>Charge (kg)<input id=el inputmode=decimal></label><label>RPE<input id=ep inputmode=decimal placeholder="option"></label></div><div id=tres></div></div>`;
+ return h+'</div>'}
+function toolRes(){
+ const e=$('#tres');if(!e)return;const g=id=>parseFloat(String(($('#'+id)||{}).value||'').replace(',','.')),b=st.cfg.bar,row=(a,c)=>`<div class=hl style="grid-template-columns:1fr auto"><span>${a}</span><b>${c}</b></div>`;let h='';
+ if(tool==='disc'){const L=g('dw');if(L>0)h=L<=b?`<div class=mu>Charge inférieure ou égale à la barre (${fm(b)} kg).</div>`:`<div class=kv><div><span class=mu>Par côté</span><b>${fm((L-b)/2)} kg</b></div><div><span class=mu>Chargeable (pas ${fm(STEP)} kg)</span><b>${fm(RND(L))} kg</b></div></div><div class=pcs>${pchips(RND(L),1)}</div>`}
+ else if(tool==='warm'){const W=g('ww'),M=cur(st)[wl];if(W>b+STEP){const p=warm(W,M,b,wl);h=(p.length?wuHtml(p):'<div class=mu>Aucun échauffement nécessaire.</div>')+`<div class=mu style="margin-top:4px">Puis 1re série de travail : ${fm(W)} kg (≈ ${Math.round(W/M*100)} % du max). Repos 2 à 3 min.</div>`}}
+ else if(tool==='comp'){const ps=String(($('#cp')||{}).value||'').split(/[\s,;]+/).map(x=>parseFloat(x)).filter(x=>x>0).slice(0,3);
+  if(ps.length)h=['sq','bp','dl'].map(l=>{const M=g('c_'+l)||cur(st)[l],a=attempts(M,ps);return`<div class=rh><b>${LIFTS[l][0]}</b> <span class=mu>max visé ${fm(M)} kg</span>${a.map((x,i)=>`<div class=hl style="grid-template-columns:70px auto 1fr"><span class=mu>${i+1}re tentative</span><b>${fm(x)} kg</b><span class=pcs>${pchips(x)}</span></div>`).join('')}</div>`}).join('')+'<div class=mu style="margin-top:6px">Tentatives arrondies à la baisse au pas de chargement. À ajuster selon ta forme du jour.</div>'}
+ else if(tool==='e1'){const r=g('er'),l=g('el'),p=g('ep');if(r>=1&&l>0){const c=pctRPE(r,p),ls=[];if(c)ls.push(['Table RPE (RPE '+fm(p)+')',l*100/c]);ls.push(['Epley',E1(l,r,'epley')],['Brzycki',E1(l,r,'brz')]);if(r<=B10.length)ls.push(['Table RPE à l’échec (RPE 10)',E1(l,r,'rpe')]);const best=Math.round((c?l*100/c:E1(l,r,st.cfg.f))*10)/10;h=ls.map(([a,v])=>row(a,fm(Math.round(v*10)/10)+' kg')).join('')+`<button class="p big" data-a=calib data-k="${tl}" data-v="${best}">Utiliser ${fm(best)} kg comme e1RM de cet exercice</button>`}}
+ e.innerHTML=h}
+function chart(p,u){
+ if(p.length<2)return'<div class=mu style="padding:6px 0">Graphique disponible dès 2 mesures.</div>';
+ const v=p.map(x=>x[1]),mn=Math.min(...v),mx=Math.max(...v),sp=mx-mn||1,X=i=>14+i*272/(p.length-1),Y=y=>78-(y-mn)/sp*58;
+ return`<svg class=cht viewBox="0 0 300 100"><polyline fill="none" stroke="#7c5cff" stroke-width="2.5" stroke-linejoin="round" points="${p.map((x,i)=>X(i)+','+Y(x[1])).join(' ')}"/>${p.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x[1])}" r="3" fill="#38e1c6"/>`).join('')}<g fill="#8e98ad" font-size="9"><text x="4" y="12">max ${fm(mx)}${u||''}</text><text x="296" y="12" text-anchor="end">min ${fm(mn)}${u||''}</text><text x="4" y="96">${p[0][0]}</text><text x="296" y="96" text-anchor="end">${p[p.length-1][0]}</text></g></svg>`}
+function vSuivi(){
+ const LG=Object.values(st.logs),M=LG.filter(x=>x.lift!=='rn'),G0=M.filter(x=>!x.ko&&P[x.lift][x.s].nm.length===1),ton=a=>a.reduce((s,x)=>s+x.l*x.r,0),kg=n=>Math.round(n).toLocaleString('fr-FR')+' kg',nk=LG.filter(x=>x.ko).length,L3=['sq','bp','dl'];
+ let h=`<div class=top><div class=brand>SUIVI</div><span class=mu>${LG.length} séries · ${nk} échec(s)</span></div>`;
+ const rc=L3.map(l=>recs(st.logs,l)),tot=rc.every(r=>r[0])?rc.reduce((s,r)=>s+r[0],0):null,rt=L3.reduce((s,l)=>s+cur(st)[l],0),bw=st.bw.slice().sort((a,b)=>a.d<b.d?-1:1).pop(),sx=st.cfg.sex,dp=t=>sx&&bw&&t?fm(Math.round(dots(sx,bw.kg,t)*10)/10):'—';
+ h+=`<section class=card><div class=tag>RECORDS RÉUSSIS (COMP)</div><div class=sc><table class=rt><tr><th></th>${[1,2,3,4,5,6].map(n=>`<th>x${n}</th>`).join('')}</tr>${L3.map((l,i)=>`<tr><th>${LIFTS[l][0]}</th>${rc[i].map(v=>`<td>${v?fm(v):'—'}</td>`).join('')}</tr>`).join('')}</table></div><div class=kv><div><span class=mu>Total SBD (x1)</span><b>${tot?fm(tot)+' kg':'—'}</b></div><div><span class=mu>Total (max de référence)</span><b>${fm(rt)} kg</b></div><div><span class=mu>DOTS (total x1)</span><b>${dp(tot)}</b></div><div><span class=mu>DOTS (max de référence)</span><b>${dp(rt)}</b></div></div>${sx&&bw?'':'<div class=mu>Pour le DOTS : sexe (Réglages › Avancé) et poids de corps.</div>'}</section>`;
+ const a=G0.filter(x=>x.lift===sl),b=a.filter(x=>x.r<=12),hv=a.reduce((m,x)=>!m||x.l>m.l||(x.l===m.l&&x.r>m.r)?x:m,null),be=b.reduce((m,x)=>!m||x.e>m.e?x:m,null),by={};
+ b.forEach(x=>{const d=dt(x.ts);by[d]=Math.max(by[d]||0,x.e)});
+ h+=`<section class=card><div class=chips>${L3.map(l=>`<button class="chip${l===sl?' on':''}" data-a=sl data-l=${l}>${LIFTS[l][0]}</button>`).join('')}</div><div class=kv><div><span class=mu>Record de charge</span><b>${hv?fm(hv.l)+' kg × '+hv.r:'—'}</b><span class=mu>${hv?dt(hv.ts):''}</span></div><div><span class=mu>Meilleur e1RM</span><b>${be?fm(be.e)+' kg':'—'}</b><span class=mu>${be?dt(be.ts):''}</span></div></div>${chart(Object.entries(by).sort(),' kg')}</section>`;
+ const wt=Array.from({length:12},(_,i)=>ton(M.filter(x=>x.w===i+1))),mx=Math.max(1,...wt),rn=LG.filter(x=>x.lift==='rn');
+ h+=`<section class=card><div class=tag>TONNAGE PAR SEMAINE</div><svg class=cht viewBox="0 0 300 92">${wt.map((v,i)=>`<rect x="${8+i*24}" y="${72-v/mx*62}" width="18" height="${v/mx*62}" rx="3" fill="${v?'#7c5cff':'#272f42'}"/><text x="${17+i*24}" y="86" text-anchor="middle" fill="#8e98ad" font-size="8">S${i+1}</text>`).join('')}</svg><div class=mu>Total : ${kg(ton(M))}${rn.length?' · renforcement : '+kg(ton(rn)):''}</div></section>`;
+ const G={},OR={sq:0,bp:1,dl:2,rn:3};LG.forEach(x=>{const g=x.w+'|'+dayOf(x.lift,x.s);(G[g]=G[g]||[]).push(x)});
+ h+='<section class=card><div class=tag>HISTORIQUE DES SÉANCES</div>';
+ const ks=Object.keys(G).sort((a,b)=>{const p=a.split('|'),q=b.split('|');return q[0]-p[0]||q[1]-p[1]});
+ if(!ks.length)h+='<div class=mu style="padding:6px 0">Aucune série enregistrée.</div>';
+ ks.forEach(g=>{
+  const a=G[g].sort((x,y)=>OR[x.lift]-OR[y.lift]||(''+x.s).localeCompare(''+y.s)||x.ri-y.ri||x.i-y.i),[w,j]=g.split('|');let cu='',n=0;
+  h+=`<details><summary><b>S${w} · J${j}</b><span class=mu>${dt(a[0].ts)} · ${kg(ton(a))}</span></summary>`;
+  a.forEach(x=>{const mv=x.lift+x.s;
+   if(mv!==cu){cu=mv;n=0;h+=`<div class=rh><b>${x.lift==='rn'?'Renfo · '+esc(x.nm):LIFTS[x.lift][0]+' S'+x.s+' · '+esc(x.nm)}</b> <span class=mu>${kg(ton(a.filter(y=>y.lift+y.s===mv)))}</span></div>`}
+   h+=`<div class=hl><span class=mu>#${++n}</span><span class=mu>prévu ${fm(x.pl)} × ${x.pr??'—'}</span><b class="${x.ko?'er':''}">${x.ko?'✗ ':''}${fm(x.l)} × ${x.r}</b><span class=mu>${x.p!=null?'RPE '+fm(x.p):''}${x.lift!=='rn'&&!x.ko?' · e1RM '+fm(x.e):''}</span></div>`});
+  h+='</details>'});
+ h+='</section>';
+ const bws=st.bw.map((x,i)=>[x,i]).sort((a,b)=>a[0].d<b[0].d?-1:1);
+ return h+`<section class=card><div class=tag>POIDS DE CORPS</div><div style="display:flex;gap:6px;margin:6px 0"><input id=bw inputmode=decimal placeholder="kg"><button class=p data-a=bwadd>Ajouter</button></div>${chart(bws.map(([x])=>[x.d,x.kg]),' kg')}${bws.slice(-8).reverse().map(([x,i])=>`<div class=hl style="grid-template-columns:1fr auto auto"><span class=mu>${x.d}</span><b>${fm(x.kg)} kg</b><button class="sm d" data-a=bwdel data-i=${i} aria-label="Supprimer la pesée">✕</button></div>`).join('')}</section>`}
+function sel(id,o,v){return`<select id=${id}>${o.map(([a,b])=>`<option value="${a}"${a==v?' selected':''}>${b}</option>`).join('')}</select>`}
+function vReglages(){
+ const m=cur(st),c=st.cfg,rs=[...new Set([90,120,150,180,240,300,c.rest])].sort((a,b)=>a-b),old=ldo(K1);
+ return`<div class=top><div class=brand>RÉGLAGES</div><span class=mu>${VER}</span></div>
+<section class=card><div class=tag>MAX COMP = e1RM UTILISÉ (kg)</div><div class=g3>${['sq','bp','dl'].map(l=>`<label>${LIFTS[l][0]}<input id=m_${l} inputmode=decimal value="${nv(m[l])}"></label>`).join('')}</div><button class=p style="margin-top:10px" data-a=savemax>Enregistrer les max</button><div class=mu style="margin-top:6px">Seules les charges non encore validées sont recalculées. Les séries enregistrées ne changent jamais.</div><details><summary>Évolution des max (${st.mx.length})</summary>${st.mx.slice().reverse().map(x=>`<div class=hl style="grid-template-columns:auto 1fr"><span class=mu>${x.d}</span><span>SQ ${fm(x.sq)} · BP ${fm(x.bp)} · DL ${fm(x.dl)}</span></div>`).join('')}</details></section>
+<section class=card><div class=tag>PROGRAMME</div><label>Lundi de la semaine 1 (place l’appli sur la semaine en cours)</label><input type=date id=start value="${st.start}"><label>e1RM automatique d’après mes séries et leur RPE</label>${sel('auto',[['1','Variantes seulement'],['2','Variantes et comp'],['0','Non']],c.auto)}<label>Base des % du Squat S3 et du Bench S4</label>${sel('sbb',[['a','Max estimé de l’AMRAP J2 (PDF)'],['r','Max comp']],c.sbb)}</section>
+<section class=card><div class=tag>SÉANCE ET MATÉRIEL</div><label>Repos par défaut</label>${sel('rest',rs.map(s=>[s,Math.floor(s/60)+':'+String(s%60).padStart(2,'0')]),c.rest)}<label>Barre (kg)</label><input id=bar inputmode=decimal value="${nv(c.bar)}"><label>Disques disponibles (kg, séparés par des virgules, décimales avec un point)</label><input id=pl value="${esc(c.pl)}"><div class=mu>Le plus petit disque fixe le pas de chargement : ${fm(STEP)} kg. Les charges sont arrondies à la baisse à ce pas.</div><label>Afficher les disques par côté</label>${sel('disc',[['1','Oui'],['0','Non']],c.disc)}<label>Garder l’écran allumé pendant la séance</label>${sel('awake',[['1','Oui'],['0','Non']],c.awake)}</section>
+<details class=card><summary><b>Variantes · e1RM = % du max comp</b></summary><div class=mu style="margin:4px 0">Le RPE d’une variante n’est pas celui du comp : ses charges se calculent sur son propre e1RM (max comp × %). Valeurs indicatives ; « Mettre à jour » en séance ou Outils › e1RM les affinent.</div>${Object.keys(VCD).map(k=>{const[l,s,i]=k.split('|'),n=P[l][s].nm[i],co=vcoef(st,l,s,+i);return`<div class=vr><span>${esc(n.startsWith(LIFTS[l][0])?n:LIFTS[l][0]+' · '+n)}</span><input data-v="${k}" inputmode=decimal value="${nv(Math.round(co*1000)/10)}" aria-label="Pourcentage du max comp"><span class=mu>% · ${fm(Math.round(m[l]*co*10)/10)} kg</span></div>`}).join('')}<button class=sm style="margin-top:8px" data-a=vreset>Valeurs par défaut</button></details>
+<details class=card><summary><b>Renforcement · mardi</b></summary><div class=mu style="margin:4px 0">Hors Iridescence. Renseigne tes charges : elles sont reprises d’une série à l’autre.</div>${st.rein.length?st.rein.map((x,i)=>`<div class=rh data-i=${i}><input data-r=n value="${esc(x.n)}" placeholder="Nom de l’exercice"><label>Groupe</label><select data-r=g>${GR.map(g=>`<option${g===x.g?' selected':''}>${g}</option>`).join('')}</select><div class=g3><label>Séries<input data-r=s inputmode=numeric value="${nv(x.s||'')}"></label><label>Reps<input data-r=r inputmode=numeric value="${nv(x.r||'')}"></label><label>Charge (kg)<input data-r=l inputmode=decimal value="${nv(x.l||'')}"></label></div><button class="sm d" data-a=rdel>Supprimer</button></div>`).join(''):'<div class=mu>Aucun exercice.</div>'}<button class=p style="margin-top:10px" data-a=radd>+ Ajouter un exercice</button></details>
+<details class=card><summary><b>Avancé</b></summary><label>Formule e1RM quand le RPE n’est pas renseigné</label>${sel('f',[['epley','Epley : charge × (1 + reps/30)'],['brz','Brzycki : charge × 36/(37 − reps)'],['rpe','Table RPE (RPE 10)']],c.f)}<label>Base des % du Deadlift S3</label>${sel('dlb',[['a','Max estimé de l’AMRAP J2'],['r','Max de référence']],c.dlb)}<label>Table RPE : % du 1RM pour 1 à 16 reps à l’échec (RPE 10)</label><textarea id=b10>${esc(c.b10||B10D.join(' '))}</textarea><div class=mu>Table standard (type RTS). Remplace-la par celle de ton coach : 16 valeurs décroissantes séparées par des espaces.</div><label>Sexe (pour le DOTS)</label>${sel('sex',[['','Non précisé'],['H','Homme'],['F','Femme']],c.sex)}</details>
+<section class=card><div class=tag>SAUVEGARDE</div><div class=mu style="margin:4px 0">Les données restent dans ce navigateur. Dernière sauvegarde : ${st.lastExp?dt(st.lastExp):'jamais'}.</div><button class=p data-a=exp>Exporter la sauvegarde</button><button class=btn style="width:100%" data-a=impbox>Importer une sauvegarde</button>${old?'<button class=btn style="width:100%" data-a=recover>Récupérer l’ancienne version</button>':''}${ip?'<button class=p style="margin-top:6px" data-a=inst>Installer l’application</button>':''}<button class=d style="margin-top:6px" data-a=reset>Tout effacer</button></section>
+<details class=card><summary><b>Règles de calcul</b></summary><div class=mu style="margin-top:6px">• Série au RPE : e1RM de l’exercice × % de la table (reps, RPE), arrondi à la baisse au pas de chargement.<br>• Série « −x % » : x % sous la série précédente (la charge réellement faite si elle est saisie).<br>• Squat S3, Bench S4, Deadlift S3 : % du max estimé de l’AMRAP J2 (e1RM de la variante, RPE compris). Avant l’AMRAP : e1RM attendu de la variante (≈). Jamais plus lourd que ta série principale S1.<br>• Une variante a son propre e1RM (max comp × %), recalé d’après tes séries si l’option est active.<br>• Deadlift S2 : ≈ 80 % du 1RM comp.<br>• L’historique n’est jamais modifié.</div></details>
+<section class=card><div class=tag>INSTALLER SUR LE TÉLÉPHONE</div><div class=mu style="margin-top:6px">iPhone (Safari) : Partager › Sur l’écran d’accueil. Android (Chrome) : ⋮ › Ajouter à l’écran d’accueil. Utilise toujours le même navigateur : c’est là que sont enregistrées tes données.</div></section>`}
+function render(){
+ const f={s:vSeance,o:vOutils,t:vSuivi,r:vReglages}[tab];$('#v').innerHTML=f();
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ if(tab==='s'){const n=$('#v .set:not(.done):not(.fl)');if(n)n.classList.add('act')}
+ if(tab==='o')toolRes()}
+function startRest(s){s=s||st.cfg.rest;try{au=au||new(window.AudioContext||window.webkitAudioContext)();au.resume()}catch(e){}rest.end=Date.now()+s*1e3;tick()}
+function beep(){try{au=au||new(window.AudioContext||window.webkitAudioContext)();const o=au.createOscillator(),g=au.createGain();o.connect(g);g.connect(au.destination);o.frequency.value=880;g.gain.value=.25;o.start();o.stop(au.currentTime+.5)}catch(e){}}
+function tick(){
+ const l=Math.ceil((rest.end-Date.now())/1e3),run=rest.end>0&&l>0;
+ if(rest.end>0&&l<=0){rest.end=0;beep();if(navigator.vibrate)navigator.vibrate([250,120,250])}
+ const e=run?l:st.cfg.rest;$('#rt').textContent=Math.floor(e/60)+':'+String(e%60).padStart(2,'0');$('#rt').style.color=run?'var(--b)':'';$('#rb').textContent=run?'■':'▶'}
+function autoPos(){
+ if(!st.start)return;const n=new Date(),dd=Math.floor((n-new Date(st.start+'T00:00:00'))/864e5);if(!(dd>=0))return;
+ st.pos.w=Math.min(12,Math.floor(dd/7)+1);st.pos.j={1:1,2:2,3:3,4:3,5:4,6:4,0:1}[n.getDay()]}
+function logSet(e,ko){
+ const row=e.closest('.set'),key=row.dataset.k,[w,l,s,ri,i]=key.split('|'),q=f=>row.querySelector('[data-f='+f+']').value.trim().replace(',','.'),
+ L=parseFloat(q('l')),Pp=ko&&!(draft[key]&&draft[key].p!==undefined)&&!eds.has(key)?10:q('p')===''?null:parseFloat(q('p'));
+ let Rr=q('r')===''?NaN:parseInt(q('r'));
+ if(ko&&!(draft[key]&&draft[key].r!==undefined)&&!eds.has(key))Rr=0;
+ if(!(L>=0)||(l!=='rn'&&!(L>0))||!(Rr>=(ko?0:1)))return toast(ko?'Indique la charge tentée':'Renseigne la charge et les répétitions');
+ if(Pp!=null&&!(Pp>=1&&Pp<=10))return toast('RPE : une valeur entre 1 et 10');
+ const o=st.logs[key];let pl,pr,nm,mxv;
+ if(o){pl=o.pl;pr=o.pr;nm=o.nm;mxv=o.mx}else{const S=find(key);pl=S.load;pr=typeof S.reps==='number'?S.reps:null;nm=S.nm;mxv=S.ref??cur(st)[l]??null}
+ const pb=Math.max(0,...Object.values(st.logs).filter(x=>x.lift===l&&!x.ko&&x.r<=12&&x.k!==key&&P[l]&&P[l][x.s].nm.length===1).map(x=>x.e)),comp=l!=='rn'&&P[l][s].nm.length===1,
+ g=st.logs[key]={k:key,ts:o?o.ts:Date.now(),w:+w,lift:l,s:l==='rn'?s:+s,ri:+ri,i:+i,nm,l:L,r:Rr,p:Pp,pl,pr,ko:ko?1:0,mx:mxv,e:(l==='rn'||ko)?0:E1(L,Rr,st.cfg.f,Pp)};
+ delete draft[key];eds.delete(key);save();if(!o)startRest();
+ toast(ko?'Échec enregistré · '+Rr+' rep(s) réussie(s)':comp&&pb>0&&g.e>pb&&Rr<=12?'🏆 Record e1RM : '+fm(g.e)+' kg':l!=='rn'&&Rr>1?'Série validée · e1RM '+fm(g.e)+' kg':'Série validée');
+ render();const n=$('#v .set:not(.done):not(.fl)');if(n&&n.scrollIntoView)n.scrollIntoView({block:'center',behavior:'smooth'})}
+const A={
+ tab(e){tab=e.dataset.t;render();scrollTo(0,0)},
+ tool(e){tool=e.dataset.k;render()},
+ wlf(e){wl=e.dataset.l;render()},
+ wk(e){st.pos.w=Math.min(12,Math.max(1,st.pos.w+ +e.dataset.d));save();render()},
+ day(e){st.pos.j=+e.dataset.j;save();render()},
+ vr(e){st.vars[e.dataset.k]=+e.dataset.i;save();render()},
+ wu(e){const k=e.dataset.k;if(st.wu[k])delete st.wu[k];else st.wu[k]=1;save();e.classList.toggle('dn')},
+ ok(e){logSet(e,0)},no(e){logSet(e,1)},
+ edit(e){eds.add(e.closest('.set').dataset.k);render()},
+ async del(e){const k=e.closest('.set').dataset.k;if(await ask('Supprimer cette série enregistrée ? Cette action est définitive.','Supprimer')){delete st.logs[k];eds.delete(k);save();render()}},
+ async upd(e){const l=e.dataset.l,s=+e.dataset.s,vi=+e.dataset.vi,v=+e.dataset.v,c=cur(st)[l];
+  if(P[l][s].nm.length>1){if(await ask('Mettre l’e1RM de <b>'+esc(P[l][s].nm[vi])+'</b> à <b>'+fm(v)+' kg</b> ('+Math.round(v/c*100)+' % du max comp) ? Les charges non validées sont recalculées ; l’historique reste intact.','Mettre à jour')){st.vc[l+'|'+s+'|'+vi]=v/c;save();render();toast('e1RM de la variante : '+fm(v)+' kg')}}
+  else if(await ask('Mettre le max <b>'+LIFTS[l][0]+'</b> à <b>'+fm(v)+' kg</b> ? Les charges non validées sont recalculées ; l’historique reste intact.','Mettre à jour')){const n=Object.assign({},cur(st),{d:td()});n[l]=v;st.mx.push(n);save();render();toast('Max '+LIFTS[l][0]+' : '+fm(v)+' kg')}},
+ async vreset(){if(await ask('Remettre les pourcentages des variantes aux valeurs par défaut ?','Réinitialiser')){st.vc={};save();render()}},
+ async fin(){const{w,j}=st.pos,a=Object.values(st.logs).filter(x=>x.w===w&&dayOf(x.lift,x.s)===j),{t}=dayInfo(w,j),nk=a.filter(x=>x.ko).length,tn=a.reduce((s,x)=>s+x.l*x.r,0);
+  if(await ask(`<b>Séance S${w} · J${j}</b><br>${a.length}/${t} séries enregistrées · ${a.length-nk} réussies · ${nk} échec(s)<br>Tonnage : ${Math.round(tn).toLocaleString('fr-FR')} kg${a.length<t?'<br><br>Il reste '+(t-a.length)+' série(s) non validée(s).':''}`,'Terminer la séance')){st.done[w+'|'+j]=Date.now();save();render();toast('Séance terminée')}},
+ reopen(){delete st.done[st.pos.w+'|'+st.pos.j];save();render()},
+ fresh(){const p=pend,k={};['f','rest','bar','pl','disc','b10','sex','att','awake'].forEach(x=>{if(p.cfg&&p.cfg[x]!==undefined)k[x]=p.cfg[x]});st=mk({mx:[Object.assign({},cur(p),{d:td()})],rein:p.rein||[],reinInit:p.reinInit||0,reinV:p.reinV||0,bw:p.bw||[],start:p.start||'',cfg:k});pend=null;applyStep();applyB10();save();closeMo();render();toast('Départ propre : max, renfo et matériel conservés')},
+ keep(){st=mk(pend);pend=null;applyStep();applyB10();save();closeMo();render()},
+ async recover(){const p=ldo(K1);if(p&&await ask('Remplacer les données actuelles par celles de l’ancienne version ('+Object.keys(p.logs||{}).length+' séries) ?','Récupérer')){st=mk(p);applyStep();applyB10();save();render();toast('Ancienne version récupérée')}},
+ sl(e){sl=e.dataset.l;render()},
+ async calib(e){const k=e.dataset.k,v=+e.dataset.v,ex=EXO().find(x=>x[0]===k);if(!ex||!(v>0))return;const[l,s]=k.split('|');
+  if(!s){if(await ask('Mettre l’e1RM utilisé du <b>'+LIFTS[l][0]+' (comp)</b> à <b>'+fm(v)+' kg</b> ? Les charges non validées sont recalculées ; l’historique reste intact.','Appliquer')){const n=Object.assign({},cur(st),{d:td()});n[l]=v;st.mx.push(n);save();render();toast('e1RM '+LIFTS[l][0]+' : '+fm(v)+' kg')}}
+  else if(await ask('Mettre l’e1RM de <b>'+esc(ex[1])+'</b> à <b>'+fm(v)+' kg</b> ('+Math.round(v/cur(st)[l]*100)+' % du max comp) ? Les charges non validées sont recalculées ; l’historique reste intact.','Appliquer')){st.vc[k]=v/cur(st)[l];save();render();toast('e1RM de la variante : '+fm(v)+' kg')}},
+ r(e){const d=+e.dataset.d;if(rest.end>Date.now())rest.end+=d*1e3;else{st.cfg.rest=Math.max(15,st.cfg.rest+d);save()}tick()},
+ rs(){if(rest.end>Date.now())rest.end=0;else startRest();tick()},
+ savemax(){
+  const o={d:td()};for(const l of['sq','bp','dl']){const v=parseFloat($('#m_'+l).value.replace(',','.'));if(!(v>0))return toast('Max invalide : '+LIFTS[l][0]);o[l]=v}
+  const c=cur(st);if(['sq','bp','dl'].every(l=>c[l]===o[l]))return toast('Aucun changement');st.mx.push(o);save();render();toast('Max enregistrés : charges à venir recalculées')},
+ radd(){st.rein.push({id:Date.now().toString(36),n:'',g:GR[0],s:0,r:0,l:0});save();render()},
+ async rdel(e){const i=+e.closest('[data-i]').dataset.i;if(await ask('Retirer « '+esc(st.rein[i].n||'cet exercice')+' » de la liste ? Les séries déjà enregistrées sont conservées.','Retirer')){st.rein.splice(i,1);save();render()}},
+ bwadd(){const v=parseFloat($('#bw').value.replace(',','.'));if(!(v>20&&v<400))return toast('Poids invalide');st.bw.push({d:td(),kg:v});save();render()},
+ async bwdel(e){if(await ask('Supprimer cette pesée ?','Supprimer')){st.bw.splice(+e.dataset.i,1);save();render()}},
+ exp(){st.lastExp=Date.now();save();modal(`<div class=md><b>Sauvegarde</b><div class=mu style="margin:4px 0">Copie ce texte et garde-le (notes, e-mail…) ou télécharge le fichier.</div><textarea id=bk readonly style="min-height:140px">${esc(JSON.stringify(st))}</textarea><div class=g2><button class=p data-a=cp>Copier</button><button data-a=dl>Télécharger</button></div><button data-m=0 style="width:100%;margin-top:8px">Fermer</button></div>`);render()},
+ cp(){const t=$('#bk');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('Sauvegarde copiée'),()=>{try{document.execCommand('copy')}catch(e){}toast('Texte sélectionné : copie-le manuellement')})},
+ dl(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(st)],{type:'application/json'}));a.download='powermimi-'+td()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e3)},
+ impbox(){modal(`<div class=md><b>Importer une sauvegarde</b><textarea id=ib placeholder="Colle ici le contenu de la sauvegarde" style="margin-top:8px;min-height:120px"></textarea><label class=btn><input type=file id=imp accept="application/json,.json" hidden>Choisir un fichier</label><div class=g2><button data-m=0>Annuler</button><button class=p data-a=impgo>Importer</button></div></div>`)},
+ async impgo(){let o;try{o=JSON.parse($('#ib').value);if(o.v!==1||!o.logs||!o.mx)throw 0}catch(e){return toast('Sauvegarde invalide')}
+  if(await ask('Remplacer TOUTES les données actuelles par cette sauvegarde ?','Remplacer')){st=mk(o);applyStep();applyB10();save();render();toast('Sauvegarde importée')}},
+ async reset(){if(await ask('Effacer TOUTES les données (séries, historique, max, notes) ?','Continuer')&&await ask('Dernière confirmation : action irréversible. Exporte d’abord une sauvegarde si besoin.','Tout effacer')){st=mk({});applyStep();applyB10();save();render();toast('Données effacées')}},
+ inst(){if(ip){ip.prompt();ip=null;render()}}};
+document.addEventListener('click',e=>{awake();const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.f){const k=t.closest('.set').dataset.k;(draft[k]=draft[k]||{})[t.dataset.f]=t.value}
+ else if(t.dataset.n){st.notes[t.dataset.n]=t.value;save()}
+ else if(t.closest('#tool'))toolRes()});
+document.addEventListener('change',e=>{const t=e.target,r=t.dataset.r,id=t.id;
+ if(r){const x=st.rein[+t.closest('[data-i]').dataset.i];x[r]=r==='n'||r==='g'?t.value:(parseFloat(t.value.replace(',','.'))||0);save();return}
+ if(t.dataset.v){const v=parseFloat(t.value.replace(',','.'));if(v>=30&&v<=120)st.vc[t.dataset.v]=Math.round(v*10)/1000;else toast('Pourcentage entre 30 et 120');save();render();return}
+ if(id==='imp'){const f=t.files[0];if(f)f.text().then(s=>{const b=$('#ib');if(b)b.value=s});return}
+ if(id==='ex'){tl=t.value;toolRes();return}
+ if(id==='tx'){tl=t.value;render();return}
+ if(id==='cp'){st.cfg.att=t.value;save();toolRes();return}
+ if(id==='f'||id==='dlb'||id==='sex'||id==='sbb')st.cfg[id]=t.value;
+ else if(id==='rest'||id==='disc'||id==='awake'||id==='auto')st.cfg[id]=+t.value;
+ else if(id==='bar'){const v=parseFloat(t.value.replace(',','.'));if(v>=0)st.cfg.bar=v}
+ else if(id==='pl'){st.cfg.pl=t.value;applyStep()}
+ else if(id==='b10'){st.cfg.b10=t.value.trim()===B10D.join(' ')?'':t.value.trim();applyB10();if(st.cfg.b10&&B10.join()===B10D.join())toast('Table invalide : 16 valeurs décroissantes attendues')}
+ else if(id==='start'){st.start=t.value;autoPos()}
+ else return;
+ save();tick();render()});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(tab==='r')render()});
+applyStep();applyB10();autoPos();render();tick();if(pend)choose();setInterval(tick,250);
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+</script>
+</body></html>
